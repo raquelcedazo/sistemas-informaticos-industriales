@@ -1,0 +1,6 @@
+/home/sofiaochoa/57593/sii-57593/workspace/src/CMakeFiles/logger.dir
+/home/sofiaochoa/57593/sii-57593/workspace/src/CMakeFiles/bot.dir
+/home/sofiaochoa/57593/sii-57593/workspace/src/CMakeFiles/servidor.dir
+/home/sofiaochoa/57593/sii-57593/workspace/src/CMakeFiles/cliente.dir
+/home/sofiaochoa/57593/sii-57593/workspace/src/CMakeFiles/edit_cache.dir
+/home/sofiaochoa/57593/sii-57593/workspace/src/CMakeFiles/rebuild_cache.dir

@@ -2,7 +2,7 @@
 //
 //////////////////////////////////////////////////////////////////////
 #include <fstream>
-#include "Mundo.h"
+#include "MundoCliente.h"
 #include "glut.h"
 #include <fcntl.h>
 #include <stdlib.h>
@@ -15,7 +15,9 @@
 #include <sys/stat.h>
 #include <fcntl.h>
 #include <unistd.h>
+#include <cstdio>
 
+#include <errno.h>
 //////////////////////////////////////////////////////////////////////
 // Construction/Destruction
 //////////////////////////////////////////////////////////////////////
@@ -31,6 +33,14 @@ CMundo::~CMundo()
 	if (fd<0){
 		close(fd);
 	}
+	if(fd_fifo !=-1)
+	{
+	close(fd_fifo);
+	}
+	if(fd_teclas !=-1)
+	close(fd_teclas);
+	
+	unlink("/tmp/fifo_teclas");
 }
 
 void CMundo::InitGL()
@@ -124,83 +134,60 @@ void CMundo::OnDraw()
 
 void CMundo::OnTimer(int value)
 {
-datosCompartidos->esfera=this->esfera;
-datosCompartidos->raqueta1=this->jugador1;
 
-if (datosCompartidos->accion==1){
-jugador1.velocidad.y=5.0f;
+char cad[200]={};
+if(fd_fifo !=-1)
+{
+int total=0;
+while(total<sizeof(cad))
+{
+int n= read(fd_fifo, cad+total, sizeof(cad)-total);
+if(n<=0)
+break;
+total+=n;
+
 }
-else if (datosCompartidos->accion==-1){
-jugador1.velocidad.y=-5.0f;
+
+    if (total == sizeof(cad))
+    {
+    printf("RECIBIDO:%s", cad);
+        sscanf(cad, "%f %f %f %f %f %f %f %f %f %f %d %d",
+               &esfera.centro.x,
+               &esfera.centro.y,
+               &jugador1.x1,
+               &jugador1.y1,
+               &jugador1.x2,
+               &jugador1.y2,
+               &jugador2.x1,
+               &jugador2.y1,
+               &jugador2.x2,
+               &jugador2.y2,
+               &puntos1,
+               &puntos2);
+    }
+    if(datosCompartidos!=NULL)
+{
+datosCompartidos->esfera=esfera;
+datosCompartidos->raqueta1=jugador1;
+if(datosCompartidos->accion==1)
+OnKeyboardDown('w',0,0);
+else if (datosCompartidos->accion==-1)
+OnKeyboardDown('s',0,0);
 }
-else jugador1.velocidad.y=0.0f;
-
-
-
-	
-	jugador1.Mueve(0.025f);
-	jugador2.Mueve(0.025f);
-	esfera.Mueve(0.025f);
-	int i;
-	for(i=0;i<paredes.size();i++)
-	{
-		paredes[i].Rebota(esfera);
-		paredes[i].Rebota(jugador1);
-		paredes[i].Rebota(jugador2);
-	}
-
-	jugador1.Rebota(esfera);
-	jugador2.Rebota(esfera);
-	if(fondo_izq.Rebota(esfera))
-	{
-		esfera.centro.x=0;
-		esfera.centro.y=rand()/(float)RAND_MAX;
-		esfera.velocidad.x=2+2*rand()/(float)RAND_MAX;
-		esfera.velocidad.y=2+2*rand()/(float)RAND_MAX;
-		puntos2++;
-		char mensaje[1024];
-		sprintf(mensaje,"Jugador 2 marca 1 punto, lleva %d puntos .\n",puntos2);
-		write(fd,mensaje,strlen(mensaje));
-		//parte opcional par alimitar los puntos del jugador a 3
-		if(puntos2 >=3){
-		close(fd);
-		fd=-1;		
-		exit(0);//esto hace que salgamos de todo le programa no solo de la funcion ontimer
-		}
-	}
-
-	if(fondo_dcho.Rebota(esfera))
-	{
-		esfera.centro.x=0;
-		esfera.centro.y=rand()/(float)RAND_MAX;
-		esfera.velocidad.x=-2-2*rand()/(float)RAND_MAX;
-		esfera.velocidad.y=-2-2*rand()/(float)RAND_MAX;
-		puntos1++;
-		char mensaje[1024];
-		sprintf(mensaje,"Jugador 1 marca 1punto, lleva %d puntos.\n",puntos1);
-		write(fd,mensaje,strlen(mensaje));
-		//parte opcional para limitar los puntos del jugador a 3
-		if(puntos1>=3){
-		close(fd);
-		fd=-1;
-		exit(0);
-		}
-	}
-
+}
 }
 
 void CMundo::OnKeyboardDown(unsigned char key, int x, int y)
 {
-	switch(key)
-	{
-//	case 'a':jugador1.velocidad.x=-1;break;
-//	case 'd':jugador1.velocidad.x=1;break;
-	case 's':jugador1.velocidad.y=-4;break;
-	case 'w':jugador1.velocidad.y=4;break;
-	case 'l':jugador2.velocidad.y=-4;break;
-	case 'o':jugador2.velocidad.y=4;break;
+    if (fd_teclas == -1)
+        return;
 
-	}
+    if (key == 's' || key == 'w' || key == 'l' || key == 'o')
+    {
+        char cad[10];
+        sprintf(cad, "%c", key);
+        write(fd_teclas, cad, strlen(cad));
+    }
 }
 
 void CMundo::Init()
@@ -251,5 +238,30 @@ jugador1.x2=-6; jugador1.y2=1;
 jugador2.g=0;
 jugador2.x1=6; jugador2.y1=-1;
 jugador2.x2=6; jugador2.y2=1;
+
+fd_fifo=open("/tmp/fifo_tenis", O_RDONLY);
+
+if(fd_fifo == -1)
+{
+perror("Error al abrir FIFO");
+return;
+}
+
+
+if (mkfifo("/tmp/fifo_teclas", 0666) == -1 && errno != EEXIST)
+{
+    perror("Error al crear FIFO de teclas");
+    return;
+}
+
+fd_teclas = open("/tmp/fifo_teclas", O_WRONLY);
+
+if (fd_teclas == -1)
+{
+    perror("Error al abrir FIFO de teclas");
+    return;
+}
+
+
 
 }

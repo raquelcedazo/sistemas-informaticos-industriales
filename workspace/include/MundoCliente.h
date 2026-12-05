@@ -19,6 +19,8 @@
 
 class CMundo  
 {
+int fd_fifo=-1;
+int fd_teclas =-1;
 public:
 DatosMemCOmpartida* datosCompartidos;
 	int fd;//fd de la tuberia fifo
