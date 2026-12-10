@@ -1535,3 +1535,41 @@ events:
       Running the CXX compiler's linker: "/usr/bin/ld" "-v"
       GNU ld (GNU Binutils for Ubuntu) 2.46
 ...
+
+---
+events:
+  -
+    kind: "try_compile-v1"
+    backtrace:
+      - "/usr/share/cmake-4.2/Modules/Internal/CheckSourceCompiles.cmake:104 (try_compile)"
+      - "/usr/share/cmake-4.2/Modules/CheckCSourceCompiles.cmake:103 (cmake_check_source_compiles)"
+      - "/usr/share/cmake-4.2/Modules/FindThreads.cmake:160 (check_c_source_compiles)"
+      - "/usr/share/cmake-4.2/Modules/FindThreads.cmake:226 (_threads_check_libc)"
+      - "CMakeLists.txt:29 (find_package)"
+    checks:
+      - "Performing Test CMAKE_HAVE_LIBC_PTHREAD"
+    directories:
+      source: "/home/sofiaochoa/57593/sii-57593/workspace/build/CMakeFiles/CMakeScratch/TryCompile-x7Qm9g"
+      binary: "/home/sofiaochoa/57593/sii-57593/workspace/build/CMakeFiles/CMakeScratch/TryCompile-x7Qm9g"
+    cmakeVariables:
+      CMAKE_C_FLAGS: ""
+      CMAKE_C_FLAGS_DEBUG: "-g"
+      CMAKE_EXE_LINKER_FLAGS: ""
+    buildResult:
+      variable: "CMAKE_HAVE_LIBC_PTHREAD"
+      cached: true
+      stdout: |
+        Change Dir: '/home/sofiaochoa/57593/sii-57593/workspace/build/CMakeFiles/CMakeScratch/TryCompile-x7Qm9g'
+        
+        Run Build Command(s): /usr/bin/cmake -E env VERBOSE=1 /usr/bin/gmake -f Makefile cmTC_dce4e/fast
+        /usr/bin/gmake  -f CMakeFiles/cmTC_dce4e.dir/build.make CMakeFiles/cmTC_dce4e.dir/build
+        gmake[1]: se entra en el directorio '/home/sofiaochoa/57593/sii-57593/workspace/build/CMakeFiles/CMakeScratch/TryCompile-x7Qm9g'
+        Building C object CMakeFiles/cmTC_dce4e.dir/src.c.o
+        /usr/bin/cc -DCMAKE_HAVE_LIBC_PTHREAD   -o CMakeFiles/cmTC_dce4e.dir/src.c.o -c /home/sofiaochoa/57593/sii-57593/workspace/build/CMakeFiles/CMakeScratch/TryCompile-x7Qm9g/src.c
+        Linking C executable cmTC_dce4e
+        /usr/bin/cmake -E cmake_link_script CMakeFiles/cmTC_dce4e.dir/link.txt --verbose=1
+        /usr/bin/cc CMakeFiles/cmTC_dce4e.dir/src.c.o -o cmTC_dce4e
+        gmake[1]: se sale del directorio '/home/sofiaochoa/57593/sii-57593/workspace/build/CMakeFiles/CMakeScratch/TryCompile-x7Qm9g'
+        
+      exitCode: 0
+...
